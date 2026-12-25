@@ -82,8 +82,8 @@
           <span>Order on Ownly</span>
           <span aria-hidden="true">↗</span>
         </a>
-        <button type="button" onclick="openOwnerDrawer()"
-                class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white/10 hover:bg-chutney text-cream border border-white/15 transition">
+        <button type="button" id="ownerBtn" onclick="openOwnerDrawer()"
+                class="hidden items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-white/10 hover:bg-chutney text-cream border border-white/15 transition">
           <span>⚙</span>
           <span class="hidden sm:inline">Owner</span>
         </button>
@@ -144,7 +144,7 @@
               <div class="flex items-center gap-1.5">
                 <input id="guestInput" type="number" min="5" max="100" value="15"
                        class="w-16 text-center font-display font-bold text-sm bg-white border border-warmborder rounded-lg py-1 focus:outline-none focus:border-chutney"
-                       oninput="syncGuestCount(this.value)" />
+                       oninput="syncGuestCount(this.value, true)" onchange="syncGuestCount(this.value)" />
                 <span class="text-xs font-semibold text-neutral-500">guests</span>
               </div>
             </div>
@@ -517,9 +517,10 @@
     }
 
     // ==================== RECOMMENDER CONTROLS ====================
-    function syncGuestCount(val) {
+    function syncGuestCount(val, typing = false) {
       let n = parseInt(val, 10);
-      if (isNaN(n)) n = 15;
+      if (typing && (isNaN(n) || n < 5)) return; // still typing, e.g. the "2" of "25"
+      if (isNaN(n)) n = state.guests;
       n = Math.min(100, Math.max(5, n));
       state.guests = n;
       document.getElementById('guestInput').value = n;
@@ -987,7 +988,7 @@
         `*Estimated Total: ${fmtINR(t.finalTotal)}* (~${fmtINR(t.perGuest)}/guest)`,
         ``,
         `Please confirm availability & slot!`
-      ].filter(Boolean).join('\n');
+      ].filter(line => line !== null).join('\n');
     }
 
     function sendWhatsAppQuote() {
@@ -1081,6 +1082,15 @@
     }
 
     // ==================== INIT ====================
+    // Owner button shows only when the page is opened with #owner at the end of the link
+    function toggleOwnerButton() {
+      const on = location.hash === '#owner';
+      const btn = document.getElementById('ownerBtn');
+      btn.classList.toggle('hidden', !on);
+      btn.classList.toggle('inline-flex', on);
+    }
+    window.addEventListener('hashchange', toggleOwnerButton);
+    toggleOwnerButton();
     loadOwnerConfig();
     autoBuildMenu();
   </script>
